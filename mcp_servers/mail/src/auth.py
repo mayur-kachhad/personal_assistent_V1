@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# CRITICAL FIX: Added gmail.send so your agent can actually dispatch emails
+# Added gmail.send so agent can dispatch emails
 SCOPES = [
     'https://www.googleapis.com/auth/gmail.modify',
     'https://www.googleapis.com/auth/gmail.send'
@@ -31,7 +31,7 @@ def get_gmail_service() -> Resource:
             if not os.path.exists(CLIENT_SECRETS_FILE):
                 raise FileNotFoundError(
                     f"Missing client secrets file: {CLIENT_SECRETS_FILE}. "
-                    "Please download it from Google Cloud Console."
+                    "Download it from Google Cloud Console."
                 )
             
             # Docker headless safety check

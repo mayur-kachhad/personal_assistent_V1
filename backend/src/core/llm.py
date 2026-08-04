@@ -12,21 +12,11 @@ def get_llm() -> BaseChatModel:
     Create the LLM instance based on the configured provider.
     
     Provider differences for context handling:
-    
-    ┌─────────────┬──────────────────────────────────────────────────────┐
-    │ google      │ Native Google Gemini API.                           │
-    │             │ → Implicit context caching is AUTOMATIC.            │
-    │             │   The API detects repeated prefixes (system prompt  │
-    │             │   + tool definitions) and caches them server-side.  │
-    │             │   Subsequent calls with the same prefix skip        │
-    │             │   reprocessing those tokens entirely.               │
-    │             │ → Free tier: 15 RPM, 1M tokens/day.                │
-    ├─────────────┼──────────────────────────────────────────────────────┤
-    │ openrouter  │ OpenAI-compatible proxy with many models.           │
-    │             │ → No native context caching.                        │
-    │             │ → Full prefix (system + tools) re-sent every call.  │
-    │             │ → Free tier varies by model.                        │
-    └─────────────┴──────────────────────────────────────────────────────┘
+     google       -> Native Google Gemini API.                          
+                  -> Implicit context caching is AUTOMATIC.            
+     openrouter   -> OpenAI-compatible proxy with many models.          
+                  -> No native context caching.                        
+            
     """
     provider = settings.LLM_PROVIDER.lower()
     
@@ -80,17 +70,7 @@ def get_llm() -> BaseChatModel:
 
 
 def estimate_message_tokens(messages: List[BaseMessage]) -> int:
-    """
-    Fast token estimation for message trimming.
     
-    Uses ~4 characters per token heuristic (standard for English text).
-    Intentionally approximate — exact counting would require a Google API call
-    (count_tokens) which adds ~100ms latency per trim. A ±10% margin is fine
-    since MAX_HISTORY_TOKENS already includes a safety buffer.
-    
-    Per-message overhead accounts for role tags, separators, and metadata
-    that the API adds to each message during tokenization.
-    """
     total = 0
     for msg in messages:
         # Message content tokens

@@ -60,45 +60,20 @@ async def close_db_connection():
 async def call_model(state: AgentState):
     """
     The primary node that invokes the LLM.
-    
+
     Context window management happens in two layers:
-    
-    1. MESSAGE TRIMMING (this function):
-       Conversation history is trimmed to MAX_HISTORY_TOKENS before sending.
-       Old messages are dropped (oldest first), keeping the most recent ones.
-       This prevents unbounded context growth and keeps costs predictable.
-    
-    2. CONTEXT CACHING (LLM provider level):
-       When using Google Gemini (native API), the API automatically caches
-       the request prefix — i.e., the SystemMessage + tool definitions that
-       are identical across every call. This means:
+    1. MESSAGE TRIMMING (this function)
+    2. CONTEXT CACHING (LLM provider level)
        
-       ┌──────────────────────────────────────────────────────┐
-       │ First call:                                          │
-       │   [SystemPrompt + Tools]  →  PROCESSED + CACHED     │
-       │   [Conversation History]  →  PROCESSED              │
-       │                                                      │
-       │ Subsequent calls (same session):                     │
-       │   [SystemPrompt + Tools]  →  CACHE HIT (free!)      │
-       │   [Conversation History]  →  PROCESSED              │
-       └──────────────────────────────────────────────────────┘
-       
-       The ~810 tokens of system prompt + tool schemas are only
-       processed ONCE, then served from cache on every subsequent call.
     """
     messages = state.get("messages", [])
     
     # ── Step 1: Trim conversation history ──────────────────────────────
-    # Keeps only the most recent messages within the token budget.
-    # Example: if MAX_HISTORY_TOKENS=30000 and history has 50K tokens,
-    # the oldest ~20K tokens of messages are dropped.
+
     trimmed = _message_trimmer.invoke(messages)
     
     # ── Step 2: Build invocation payload ───────────────────────────────
-    # System prompt is prepended for invocation only — NOT saved to state.
-    # This ensures it's always at the very start of the message list,
-    # which is critical for implicit context caching to work (the API
-    # detects identical prefixes and serves them from cache).
+
     invocation_messages = [SystemMessage(content=SYSTEM_PROMPT)] + trimmed
 
     # Tool definitions are cached in manager.py after first fetch
