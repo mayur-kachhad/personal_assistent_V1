@@ -1,0 +1,44 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.so
+
+# ===== Virtual Environments =====
+venv/
+.venv/
+env/
+
+# ===== Node =====
+node_modules/
+npm-debug.log*
+
+# ===== Environment & Secrets =====
+.env
+*.env
+!.env.example
+
+# ===== Google OAuth Credentials =====
+client_secret.json
+token.json
+**/tokens/
+tokens/
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Docker =====
+*.log

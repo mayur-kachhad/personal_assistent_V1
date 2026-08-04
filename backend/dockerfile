@@ -1,0 +1,17 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+COPY pyproject.toml .
+# CRITICAL FIX: The source code MUST be copied before running pip install . 
+# Otherwise, setuptools fails to build the package.
+COPY src/ ./src/
+
+# Install dependencies and the application cleanly
+RUN pip install --no-cache-dir .
+
+# Expose standard FastAPI port
+EXPOSE 8000
+
+# Run using Uvicorn
+ENTRYPOINT ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]

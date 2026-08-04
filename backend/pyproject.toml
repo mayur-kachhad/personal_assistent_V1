@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "personal-assistant-backend"
+version = "0.1.0"
+description = "FastAPI + LangGraph backend orchestrator for the Personal Assistant"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn>=0.27.0",
+    "pydantic-settings>=2.1.0",
+    "sse-starlette>=2.0.0",
+    "langchain>=0.2.0",           # Updated to modern stable
+    "langchain-core>=0.2.0",      # Required for modern LangChain
+    "langgraph>=0.2.0",           # Updated to modern stable API
+    "langgraph-checkpoint-postgres>=2.0.0",  # Persistent checkpointer
+    "psycopg[binary]>=3.1.0",     # PostgreSQL driver for checkpointer
+    "langchain-openai>=0.1.0",    # OpenRouter provider (fallback)
+    "langchain-google-genai>=2.0.0",  # Google Gemini provider (native, with context caching)
+    "mcp>=1.0.0,<2.0.0",
+    "httpx-sse>=0.4.0"            # Required for the MCP client to read SSE streams
+]

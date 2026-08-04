@@ -1,0 +1,14 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Using the wildcard ensures both package.json AND package-lock.json are copied
+COPY package*.json ./
+RUN npm install
+
+# We don't copy the rest of the files here because we will map them via Docker volumes
+# in the docker-compose.yml file for live-reloading.
+
+EXPOSE 5173
+
+CMD ["npm", "run", "dev"]
